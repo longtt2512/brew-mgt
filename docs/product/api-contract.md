@@ -1,93 +1,77 @@
-# API Contract (intended)
+# App Surface Contract
 
-Draft REST contract for `brew-mgt`. **Not yet locked** — it becomes binding when
-the Spring Boot project is scaffolded, at which point any change here is
-`high-risk` and needs a decision record. Until then, treat it as the target
-shape that stories implement against.
+BrewDock is a native macOS app, not a REST API or backend service. The public
+surface for the MVP is the app UI plus the fixed Homebrew CLI boundary below.
 
-All responses are JSON. Errors use a consistent envelope.
+## Dashboard
 
-## GET /api/packages  (US-001)
+- Filter services by All, Running, Stopped, Error, and Favorites.
+- Show service name, status, pid, user, plist/file path, and favorite toggle.
+- Show selected-service details, latest command output, and action history.
+- Show an explicit Diagnostics panel with a bounded log tail, failure hints,
+  and Open/Reveal/Copy path actions.
+- Provide toolbar actions for refresh, cleanup, and optional auto-refresh.
 
-List installed formulae and casks.
+## Service Actions
 
-```jsonc
-// 200 OK
-{
-  "formulae": [
-    { "name": "git", "version": "2.45.0", "installedOn": "2026-01-12", "outdated": false }
-  ],
-  "casks": [
-    { "name": "visual-studio-code", "version": "1.90.0", "installedOn": "2026-02-01", "outdated": true }
-  ]
-}
+For a selected service:
+
+- Start
+- Stop
+- Stop Keep
+- Restart
+- Kill, with confirmation
+
+After an action, BrewDock records action history in SwiftData and refreshes the
+service list.
+
+When dashboard sudo mode is enabled, service actions run through
+`/usr/bin/sudo -n` with the same fixed argument arrays. Sudo actions require
+confirmation and BrewDock never stores sudo passwords.
+
+## Menu Bar Extra
+
+- Show favorite services with current status.
+- Provide quick Start, Stop, and Restart actions for each favorite.
+- Provide Open BrewDock and Refresh actions.
+- Provide Quit BrewDock action.
+
+## Homebrew Boundary
+
+Only these public CLI commands are in scope:
+
+```text
+brew services list --json
+brew services info --all --json
+brew services start <formula>
+brew services stop <formula>
+brew services stop --keep <formula>
+brew services restart <formula>
+brew services kill <formula>
+brew services cleanup
+/usr/bin/sudo -n <brew> services start|stop|restart|kill <formula>
 ```
 
-Query params: `?type=formula|cask` (optional filter).
+Commands are executed through `Process.executableURL` and argument arrays. No
+shell command strings, Homebrew Ruby internals, stored sudo passwords, or
+backend server are allowed.
 
-## GET /api/packages/outdated  (US-002)
+## Errors
 
-```jsonc
-// 200 OK
-[
-  { "name": "node", "current": "20.10.0", "latest": "22.3.0", "type": "formula", "pinned": false }
-]
+The UI must show helpful messages for:
+
+- Homebrew missing or executable not found.
+- `brew services` command failure.
+- JSON parse failure.
+- No installed services.
+- Permission denied or root-service action attempts.
+- Sudo authorization required; instruct the user to run `sudo -v` in Terminal
+  and retry.
+- Missing, relative, directory, or unreadable service log paths requested from
+  the Diagnostics panel.
+
+Root-service message when sudo mode is off:
+
+```text
+Root-level Homebrew services need sudo. Enable Run with sudo for the action. BrewDock does not collect or store sudo passwords.
 ```
-
-## GET /api/packages/{name}  (US-004)
-
-```jsonc
-// 200 OK
-{
-  "name": "git",
-  "version": "2.45.0",
-  "type": "formula",
-  "description": "Distributed revision control system",
-  "homepage": "https://git-scm.com",
-  "dependencies": ["gettext", "pcre2"],
-  "outdated": false
-}
-// 404 if not installed
-```
-
-## GET /api/services  (US-003)
-
-```jsonc
-// 200 OK
-[
-  { "name": "postgresql@16", "status": "started", "user": "long", "file": "/opt/homebrew/..." }
-]
-```
-
-`status` ∈ `started | stopped | error | unknown`.
-
-## POST /api/packages/{name}/upgrade  (US-005, high-risk)
-
-Mutating. Upgrades one named package. Must be explicit; never bulk-upgrades
-implicitly.
-
-```jsonc
-// Request body (optional)
-{ "dryRun": true }
-
-// 200 OK
-{ "name": "node", "from": "20.10.0", "to": "22.3.0", "status": "upgraded", "dryRun": false }
-// 409 if not outdated; 404 if not installed
-```
-
-## Error Envelope
-
-```jsonc
-// 4xx / 5xx
-{
-  "error": "BREW_COMMAND_FAILED",
-  "message": "brew exited with code 1",
-  "detail": "Error: No such keg: /opt/homebrew/Cellar/foo"
-}
-```
-
-## Notes
-
-- Pagination is out of scope for v0 (local machine, bounded list sizes).
-- Long-running `brew` operations (upgrade) may later move to async/job status;
-  that would be a new story + decision.

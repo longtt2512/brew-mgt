@@ -1,60 +1,64 @@
-# Domain Model (intended)
+# Domain Model
 
-Core concepts for `brew-mgt`. Language-neutral here; mapped to Java types when
-scaffolded. No persistence is implied — these are read models derived from
-`brew --json` unless a story says otherwise.
+Core BrewDock concepts. Swift structs model Homebrew JSON data; SwiftData models
+store only local preferences, settings, and action history.
 
-## Entities
+## BrewService
 
-### Package
+| field           | type                 | notes                                      |
+| --------------- | -------------------- | ------------------------------------------ |
+| name            | string               | Homebrew formula/service name              |
+| status          | BrewServiceStatus    | started, stopped, error, or unknown(raw)   |
+| user            | string?              | user reported by Homebrew                  |
+| file            | string?              | plist/service file path                    |
+| pid             | int?                 | process id when available                  |
+| exitCode        | int?                 | command/service exit code when available   |
+| error           | string?              | Homebrew error text when available         |
+| startedAt       | date?                | optional Homebrew timestamp                |
+| updatedAt       | date?                | optional Homebrew timestamp                |
+| isFavorite      | bool                 | merged from SwiftData preferences          |
+| lastRefreshedAt | date?                | local refresh timestamp                    |
+| info            | BrewServiceInfo?     | details from `services info --all --json`  |
 
-A thing Homebrew installs.
+## BrewServiceStatus
 
-| field        | type            | notes                                  |
-| ------------ | --------------- | -------------------------------------- |
-| name         | string          | e.g. `git`, `visual-studio-code`       |
-| type         | enum            | `FORMULA` \| `CASK`                    |
-| version      | string          | currently installed version           |
-| latest       | string?         | latest available (null if up to date) |
-| outdated     | boolean         | derived: `latest != null`             |
-| installedOn  | date?           | install timestamp if known            |
-| pinned       | boolean         | formula pinned against upgrade         |
+Known statuses map to `started`, `stopped`, and `error`. Unknown Homebrew values
+are preserved as `unknown(rawValue)` so JSON shape changes do not crash the app.
 
-### Dependency
+## BrewServiceInfo
 
-Edge between packages (for US-004 detail).
+Additional optional fields from `brew services info --all --json`, including
+service label, command, working directory, root directory, log paths, running
+state, loaded state, pid, user, file, exit code, error, and raw scalar fields.
 
-| field   | type   | notes                          |
-| ------- | ------ | ------------------------------ |
-| name    | string | dependency package name        |
-| build   | bool   | build-time only dependency     |
+## BrewServiceAction
 
-### Service
+Fixed action enum for command construction:
 
-A `brew services` managed background process.
+- start
+- stop
+- stopKeep
+- restart
+- kill
+- cleanup
 
-| field   | type   | notes                                       |
-| ------- | ------ | ------------------------------------------- |
-| name    | string | e.g. `postgresql@16`                        |
-| status  | enum   | `STARTED \| STOPPED \| ERROR \| UNKNOWN`    |
-| user    | string?| user the service runs as                   |
-| file    | string?| plist / service file path                   |
+## BrewCommandResult
 
-## Value Objects
+Captures executable path, argument array, stdout, stderr, exit code, start time,
+and finish time.
 
-- **UpgradeResult** — `{ name, from, to, status, dryRun }` for US-005.
-- **BrewError** — `{ error, message, detail }`, mapped to the API error envelope.
+## ServiceLogSnapshot
 
-## Mapping Notes
+In-memory diagnostics snapshot for a single service log path. Stores the
+service name, absolute path, bounded tail content, line count, truncation flag,
+capture timestamp, and lightweight `ServiceLogHint` values.
 
-- `Package.outdated` and `latest` come from `brew outdated --json=v2`.
-- `Package.dependencies` come from `brew info --json=v2 <name>`.
-- `Service` comes from `brew services list --json`.
-- Casks and formulae have **different JSON shapes** in `brew --json=v2`; the
-  adapter normalizes both into `Package`. (Recorded as known friction.)
+## SwiftData Models
 
-## Boundaries
+- **ServicePreference** — service name and favorite state.
+- **ActionHistory** — service name, action, success/failure, exit code,
+  stdout/stderr, error message, and timestamp.
+- **AppSettings** — auto-refresh setting, refresh interval, and last selected
+  service.
 
-These are read models assembled by the **service layer** from data the
-**adapter** returns. Controllers expose DTOs derived from these; they do not
-expose adapter/`brew` types directly (see `docs/ARCHITECTURE.md`).
+No secrets or sudo passwords are stored.

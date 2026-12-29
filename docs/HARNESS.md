@@ -1,7 +1,7 @@
 # Harness
 
 The goal of this harness is to let humans and agents turn product intent into
-safe, validated changes to `brew-mgt`, with the repository (not chat history) as
+safe, validated changes to BrewDock, with the repository (not chat history) as
 the system of record.
 
 > The app is what users touch. The harness is what agents touch.
@@ -60,18 +60,18 @@ Every task has two possible outputs:
 Included:
 
 - Agent entrypoints (`AGENTS.md`, `CLAUDE.md`).
-- Product documentation for the Homebrew manager (`docs/product/`).
+- Product documentation for BrewDock (`docs/product/`).
 - Feature intake and risk lanes.
 - Story, decision, and validation templates.
 - Test matrix with seeded rows.
 - Harness growth backlog.
 - Durable layer: SQLite database + Rust CLI for operational records.
+- Native macOS SwiftUI/SwiftData MVP scaffold and Swift tests.
 
 Deliberately excluded until a selected story needs it:
 
-- Spring Boot application source code.
-- Build config (Gradle/Maven), test runner config, CI workflows.
-- A locked runtime/deployment target.
+- Privileged helper for root-level Homebrew services.
+- CI workflows and release packaging.
 
 ## Durable Layer
 
@@ -101,17 +101,17 @@ scripts/bin/harness-cli feature sync                 # reads ./feature_list.json
 scripts/bin/harness-cli feature sync --file <path>
 
 # Stories
-scripts/bin/harness-cli story add    --id US-001 --title <text> --lane <lane> [--verify <cmd>]
-scripts/bin/harness-cli story update --id US-001 --status <status>
-scripts/bin/harness-cli story update --id US-001 --unit 1 --integration 1 --e2e 0 --platform 0
-scripts/bin/harness-cli story verify US-001
+scripts/bin/harness-cli story add    --id BD-001 --title <text> --lane <lane> [--verify <cmd>]
+scripts/bin/harness-cli story update --id BD-001 --status <status>
+scripts/bin/harness-cli story update --id BD-001 --unit 1 --integration 1 --e2e 0 --platform 0
+scripts/bin/harness-cli story verify BD-001
 scripts/bin/harness-cli story verify-all
 
 # Decisions
 scripts/bin/harness-cli decision add --id 0001-slug --title <text> --doc docs/decisions/0001-slug.md [--notes <text>]
 
 # Traces
-scripts/bin/harness-cli trace --summary <text> --outcome <outcome> [--story US-001] [--friction <text>]
+scripts/bin/harness-cli trace --summary <text> --outcome <outcome> [--story BD-001] [--friction <text>]
 
 # Backlog (harness growth)
 scripts/bin/harness-cli backlog add --title <text> --pain <text> [--risk tiny|normal|high-risk] [--predicted <text>]
@@ -208,17 +208,16 @@ A task is done only when:
 - Missing harness capabilities were recorded in the backlog.
 - The final response says what changed and what was not attempted.
 
-## Future Validation Ladder
+## Validation Ladder
 
-No validation scripts exist yet (no app code). When implementation begins, the
-expected ladder for this Spring Boot project is:
+The baseline verification command in `init.sh` is `swift test`.
 
 ```text
-validate:quick    -> spotless/format, checkstyle, compile, unit tests (./gradlew test)
-test:integration  -> @SpringBootTest, repository/service slices, Testcontainers if used
-test:e2e          -> MockMvc / WebTestClient end-to-end API flows
-test:platform     -> real `brew` smoke checks on a controlled machine
-test:release       -> full suite + log checks + performance smoke
+validate:quick    -> swift test
+test:integration  -> swift build plus parser/client fixture coverage
+test:e2e          -> future native UI automation
+test:platform     -> real `brew services` smoke checks on a controlled machine
+test:release      -> full suite + app packaging/signing checks
 ```
 
 Agents must not claim these commands pass until they exist and have been run.

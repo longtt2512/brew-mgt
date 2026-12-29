@@ -10,12 +10,12 @@
 set -euo pipefail
 
 # ----- project commands (edit these) ----------------------------------------
-# App dependency install. No app code yet, so this is a no-op placeholder.
+# App dependency install. SwiftPM resolves dependencies as part of build/test.
 INSTALL_CMD="${INSTALL_CMD:-true}"
-# Baseline verification. Becomes e.g. './gradlew test' once the app exists.
-VERIFY_CMD="${VERIFY_CMD:-true}"
-# Dev server start. Becomes e.g. './gradlew bootRun' once the app exists.
-START_CMD="${START_CMD:-echo \"(no app yet — scaffold via a story first)\"}"
+# Baseline verification for the native macOS Swift package.
+VERIFY_CMD="${VERIFY_CMD:-swift test}"
+# Start the local native app executable from SwiftPM.
+START_CMD="${START_CMD:-swift run BrewDock}"
 # -----------------------------------------------------------------------------
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

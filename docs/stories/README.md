@@ -4,16 +4,16 @@ Story packets — story-sized units of work derived from `docs/product/`. Create
 new ones from `docs/templates/story.md` and register them in the durable layer
 with `scripts/bin/harness-cli story add`.
 
-## Seeded backlog
+## Active backlog
 
 | id     | title                              | lane      | status   |
 | ------ | ---------------------------------- | --------- | -------- |
-| US-001 | List installed formulae & casks    | normal    | proposed |
-| US-002 | Detect outdated packages           | normal    | proposed |
-| US-003 | List running brew services         | normal    | proposed |
-| US-004 | Show package info / dependencies   | normal    | proposed |
-| US-005 | Upgrade a selected package         | high-risk | proposed |
+| BD-001 | BrewDock MVP for Homebrew services | high-risk | done |
+| BD-002 | Explicit sudo service actions | high-risk | done |
+| BD-003 | Redesign BrewDock UI and add explicit exit | normal | done |
+| BD-004 | On-demand service diagnostics log viewer | high-risk | done |
 
-US-003 and US-004 are listed in the matrix but do not yet have full packets —
-write them from the template when picked up. Status here is a convenience view;
-the durable status lives in `harness.db` (`harness-cli query matrix` / `story`).
+Legacy `US-*` story packets document the superseded Spring Boot service
+direction. Keep them for historical context unless a cleanup story removes or
+archives them. Status here is a convenience view; the durable status lives in
+`harness.db` (`harness-cli query matrix` / `story`).

@@ -7,8 +7,8 @@ end-of-session routine.
 ## Checklist
 
 - [ ] **Startup works** — `./init.sh` completes without error.
-- [ ] **Verification runs** — the `VERIFY_CMD` baseline passes (once the app
-      exists, `./gradlew test` is green).
+- [ ] **Verification runs** — the `VERIFY_CMD` baseline passes (`swift test` for
+      BrewDock).
 - [ ] **Progress log updated** — `claude-progress.md` has a new session entry and
       the Current Verified State block is accurate.
 - [ ] **Handoff updated** — `session-handoff.md` reflects this session.

@@ -1,14 +1,14 @@
 # Decision 0001: Single port/adapter for all Homebrew execution
 
 - **Id:** 0001-brew-execution-boundary
-- **Status:** accepted
+- **Status:** superseded by `0002-native-brewdock-macos-app`
 - **Date:** 2026-06-15
 - **Lane:** high-risk
 - **Related stories:** US-001, US-002, US-005
 
 ## Context
 
-`brew-mgt` shells out to the `brew` CLI. Shell execution is the most dangerous
+The original `brew-mgt` service direction shelled out to the `brew` CLI. Shell execution is the most dangerous
 surface in the app: it can mutate the user's machine and is a command-injection
 risk. We need this surface to be small, auditable, and testable from day one,
 before any feature code is written.

@@ -6,8 +6,8 @@ there applies to Claude Code identically.
 
 ## Quick orientation for Claude Code
 
-- This is `brew-mgt`: a Java / Spring Boot service to manage Homebrew-installed
-  tools and services. It is also a Harness Engineering PoC.
+- This is `BrewDock`: a native macOS SwiftUI/SwiftData app to manage
+  user-level Homebrew services. It is also a Harness Engineering PoC.
 - The repository is the system of record. Read `docs/` before changing anything.
 - Operational state lives in SQLite via `scripts/bin/harness-cli` (build with
   `scripts/build-cli.sh`), **not** in chat history.

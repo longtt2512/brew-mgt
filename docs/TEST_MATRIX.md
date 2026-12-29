@@ -14,29 +14,28 @@ when they disagree the CLI output (backed by `harness.db`) wins.
 
 ## Proof Columns
 
-- **unit** — service-layer logic with a mocked `BrewClient`.
-- **integration** — `@SpringBootTest` slice / adapter against fixture `brew
-  --json` output.
-- **e2e** — MockMvc/WebTestClient through the REST API.
+- **unit** — Swift tests for parser, status mapping, path detection, command
+  construction, and persistence models.
+- **integration** — app target builds and Homebrew client boundaries compile
+  against fixtures/mocks.
+- **e2e** — UI automation of the native app.
 - **platform** — smoke check against real `brew` on a controlled machine.
 
 `1`/`yes` = proof exists and passed. `0`/`no` = not yet.
 
 ## Seeded Behaviors
 
-| Story  | Behavior                                   | Lane      | unit | integration | e2e | platform |
-| ------ | ------------------------------------------ | --------- | ---- | ----------- | --- | -------- |
-| US-001 | List installed formulae & casks            | normal    | no   | no          | no  | no       |
-| US-002 | Detect outdated packages                   | normal    | no   | no          | no  | no       |
-| US-003 | List running `brew services`               | normal    | no   | no          | no  | no       |
-| US-004 | Show package info / dependency detail      | normal    | no   | no          | no  | no       |
-| US-005 | Upgrade a selected package (destructive)   | high-risk | no   | no          | no  | no       |
+| Story  | Behavior                                      | Lane      | unit | integration | e2e | platform |
+| ------ | --------------------------------------------- | --------- | ---- | ----------- | --- | -------- |
+| BD-001 | BrewDock MVP for user-level Homebrew services | high-risk | yes  | yes         | no  | no       |
+| BD-002 | Explicit sudo service actions               | high-risk | yes  | yes         | no  | no       |
+| BD-003 | Redesign BrewDock UI and add explicit exit    | normal    | yes  | yes         | no  | no       |
+| BD-004 | On-demand service diagnostics log viewer     | high-risk | yes  | yes         | no  | no       |
 
-All proofs are `no` because no application code exists yet. As stories are
-implemented, update the durable record:
+As stories are implemented, update the durable record:
 
 ```bash
-scripts/bin/harness-cli story update --id US-001 --unit 1 --integration 1 --e2e 1 --platform 0
+scripts/bin/harness-cli story update --id BD-001 --unit 1 --integration 1 --e2e 0 --platform 0
 ```
 
 Do not mark `platform` proofs as passing in CI — they require a real machine

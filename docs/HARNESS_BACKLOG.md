@@ -24,10 +24,9 @@ Risk uses the shared lane vocabulary: `tiny`, `normal`, `high-risk`.
 
 These are known gaps in this v0 harness, recorded so they are not forgotten:
 
-1. **No validation scripts exist.** `validate:quick` and the rest of the ladder
-   in `docs/HARNESS.md` are aspirational until the Spring Boot project is
-   scaffolded. *Pain: agents cannot prove anything mechanically yet.*
-   *Risk: normal.*
+1. **No native UI automation.** `swift test` covers core behavior, but the
+   dashboard/menu bar are not yet exercised by UI automation. *Pain: visual or
+   interaction regressions are manual to catch.* *Risk: normal.*
 2. **No CI workflow.** Story verification is manual. *Pain: no automated gate on
    merge.* *Risk: normal.*
 3. **Phase 5 CLI commands not implemented.** `score-context`, `audit`,
@@ -38,5 +37,5 @@ These are known gaps in this v0 harness, recorded so they are not forgotten:
 Register these in the durable layer after `harness-cli init`:
 
 ```bash
-scripts/bin/harness-cli backlog add --title "Add validate:quick" --pain "No mechanical proof exists" --risk normal
+scripts/bin/harness-cli backlog add --title "Add native UI automation" --pain "Dashboard/menu bar flows are manual to verify" --risk normal
 ```

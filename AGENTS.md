@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Stable agent entrypoint for **brew-mgt**. This file is intentionally small and
+Stable agent entrypoint for **BrewDock**. This file is intentionally small and
 stable. It is the universal shim read by Codex, Cursor, and other coding agents.
 Claude Code reads `CLAUDE.md`, which points back here. Treat this file as the
 contract that does not change often; the operating detail lives in `docs/`.
@@ -9,10 +9,11 @@ contract that does not change often; the operating detail lives in `docs/`.
 
 ## What This Project Is
 
-`brew-mgt` is a service to **manage tools and services installed by Homebrew** —
-inventory installed formulae/casks, detect outdated packages, surface running
-`brew services`, and drive safe upgrade/cleanup workflows. Application stack:
-**Java / Spring Boot**.
+`BrewDock` is a native macOS utility to **manage user-level Homebrew services**
+installed on a personal MacBook. It lists `brew services`, surfaces details,
+stores favorites/action history locally, and drives explicit service
+start/stop/restart/kill/cleanup workflows. Application stack: **SwiftUI,
+SwiftData, async/await, Swift Package Manager**.
 
 This repository is a **Harness Engineering** Proof of Concept. It follows the
 agent-first model where humans steer and agents execute, with the repository as
@@ -109,13 +110,13 @@ was not attempted.
 
 ## Current State
 
-**Comprehensive harness + product docs.** The harness combines the minimal pack
+**BrewDock MVP scaffold + comprehensive harness/product docs.** The harness combines the minimal pack
 (`init.sh`, `claude-progress.md`, `feature_list.json`), the full template pack
 (`session-handoff.md`, `clean-state-checklist.md`, `evaluator-rubric.md`,
 `quality-document.md`), the OpenAI Advanced Pack (`docs/exec-plans/`,
 `docs/design-docs/`, `docs/references/`, `docs/DESIGN.md`, `docs/SECURITY.md`,
 `docs/RELIABILITY.md`, `docs/PRODUCT_SENSE.md`, `docs/PLANS.md`, `sops/`), and a
-durable SQLite layer driven by `scripts/bin/harness-cli`. The Homebrew-manager
-product contract, seed stories, and test matrix exist. **No Java application
-code exists yet** — scaffold the Spring Boot project only when a selected story
-requires it (high-risk; needs a decision record — see `docs/ARCHITECTURE.md`).
+durable SQLite layer driven by `scripts/bin/harness-cli`. The BrewDock native
+macOS app scaffold, MVP story, decision record, product contract, tests, and
+test matrix exist. Root/sudo service management is intentionally out of scope
+until a future privileged-helper story and decision record.

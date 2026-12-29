@@ -1,41 +1,40 @@
 # Design
 
-API and code design conventions for `brew-mgt`. (The Advanced Pack's
-`FRONTEND.md` is intentionally omitted — this is an API-only backend for now. If
-a UI is added later, create `FRONTEND.md` then.)
+UI and code design conventions for BrewDock.
 
-## API design
+## UI Design
 
-- **REST, JSON, noun-based resources:** `/api/packages`, `/api/services`.
-- **Read with GET, mutate with POST** to an action sub-resource
-  (`/api/packages/{name}/upgrade`). No verbs in GET paths.
-- **Consistent error envelope** (`docs/product/api-contract.md`): `{ error,
-  message, detail }` with a stable `error` code enum.
-- **Status codes mean something:** 404 not installed, 409 not in an upgradable
-  state, 422 invalid package name, 5xx only for genuine server faults.
-- **No pagination in v0** — local machine, bounded lists.
+- Native macOS utility feel: compact table, sidebar filters, toolbar actions,
+  detail panel, and menu bar extra.
+- SwiftUI views do not create `Process` instances or build Homebrew arguments.
+- Keep destructive actions explicit. Kill requires confirmation.
+- Empty and error states should be direct and useful.
+- Provide an explicit Quit/Exit affordance in the app chrome and menu bar.
+- Diagnostics belong in the selected-service inspector, below core service
+  details, and must look like an explicit tool rather than passive telemetry.
 
-## Code design (when scaffolded)
+## Code Design
 
-- **Layering** per `docs/ARCHITECTURE.md`: controller → service → `BrewClient`
-  port → `ShellBrewClient` adapter. Controllers never call the adapter.
-- **DTOs at the edge.** Controllers expose DTOs derived from the domain read
-  models; `brew`/adapter types never leak into the web layer.
-- **Constructor injection**, no field injection. Components are testable with a
-  mocked `BrewClient`.
-- **Immutable read models** (`record` types) for `Package`, `Service`, etc.
-- **One responsibility per class.** The adapter only executes + parses; the
-  service only orchestrates + applies policy.
+- **Layering** per `docs/ARCHITECTURE.md`: SwiftUI features → app services →
+  `HomebrewClient` → `BrewCommandRunner`.
+- **One Homebrew boundary.** Only the runner executes `Process`.
+- **Structured parsing.** Use JSON parsing, not human-readable output scraping.
+- **Small models.** `BrewService` and `BrewServiceInfo` are domain structs;
+  SwiftData classes store only preferences/history/settings.
+- **Async all the way.** Homebrew operations are async and coordinated to avoid
+  overlap with auto-refresh.
+- **Diagnostics stay ephemeral.** Log snapshots are loaded on demand and held in
+  memory; SwiftData stores preferences and action history, not log contents.
 
 ## Naming
 
-- Use cases read as actions: `ListInstalledPackages`, `DetectOutdated`,
-  `UpgradePackage`.
-- Test names state behavior: `returnsEmptyListWhenNothingOutdated`,
-  `rejectsInvalidPackageName`.
+- Feature folders mirror the app surface: Dashboard, MenuBar, Actions.
+- Core folders mirror responsibilities: Homebrew, Services, Models, Storage.
+- Test names state behavior: `parsesServicesListJsonDefensively`,
+  `fallsBackToUsrBinEnvBrew`.
 
 ## Conventions
 
-- Format/lint enforced mechanically (Spotless/Checkstyle) once scaffolded; wired
-  into `init.sh` `VERIFY_CMD`.
-- Comments and identifiers in English (project language convention).
+- `swift test` is the baseline verification command.
+- Comments and identifiers in English.
+- Add comments only where behavior is not self-explanatory.

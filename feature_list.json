@@ -1,89 +1,143 @@
 {
-  "project": "brew-mgt",
+  "project": "BrewDock",
   "description": "Feature tracker — source of truth for what to build next. Mirror into harness.db with `scripts/bin/harness-cli feature sync`. Only one feature may be in_progress at a time.",
   "status_values": ["not_started", "in_progress", "blocked", "passing"],
   "features": [
     {
-      "id": "US-001",
+      "id": "BD-001",
       "priority": 1,
-      "area": "inventory",
-      "lane": "normal",
-      "title": "List installed formulae & casks",
-      "user_visible_behavior": "GET /api/packages returns installed formulae and casks with name, version, type, and outdated flag; supports ?type=formula|cask.",
-      "status": "not_started",
-      "verification": [
-        "Unit: service returns mapped packages from a mocked BrewClient.",
-        "Integration: adapter parses fixture `brew info --json=v2` output.",
-        "E2E: MockMvc GET /api/packages returns 200 with formulae and casks.",
-        "Platform (manual, controlled machine): real `brew list` smoke."
-      ],
-      "evidence": "",
-      "notes": "Depends on the BrewClient port from decision 0001."
-    },
-    {
-      "id": "US-002",
-      "priority": 2,
-      "area": "inventory",
-      "lane": "normal",
-      "title": "Detect outdated packages",
-      "user_visible_behavior": "GET /api/packages/outdated returns name, current, latest, type, pinned; empty array when nothing is outdated.",
-      "status": "not_started",
-      "verification": [
-        "Unit: service maps `brew outdated --json=v2`.",
-        "Integration: adapter against fixture output.",
-        "E2E: MockMvc GET /api/packages/outdated."
-      ],
-      "evidence": "",
-      "notes": ""
-    },
-    {
-      "id": "US-003",
-      "priority": 3,
       "area": "services",
-      "lane": "normal",
-      "title": "List running brew services",
-      "user_visible_behavior": "GET /api/services returns each service with name and status (started|stopped|error|unknown).",
-      "status": "not_started",
-      "verification": [
-        "Unit: service maps `brew services list --json`.",
-        "Integration: adapter against fixture output.",
-        "E2E: MockMvc GET /api/services."
-      ],
-      "evidence": "",
-      "notes": ""
-    },
-    {
-      "id": "US-004",
-      "priority": 4,
-      "area": "inventory",
-      "lane": "normal",
-      "title": "Show package info / dependencies",
-      "user_visible_behavior": "GET /api/packages/{name} returns info and dependency list; 404 when not installed.",
-      "status": "not_started",
-      "verification": [
-        "Unit: service maps `brew info --json=v2 <name>`.",
-        "Integration: adapter against fixture output including casks.",
-        "E2E: MockMvc GET /api/packages/{name} happy + 404."
-      ],
-      "evidence": "",
-      "notes": "Cask vs formula JSON shapes differ — known friction."
-    },
-    {
-      "id": "US-005",
-      "priority": 5,
-      "area": "lifecycle",
       "lane": "high-risk",
-      "title": "Upgrade a selected package (destructive)",
-      "user_visible_behavior": "POST /api/packages/{name}/upgrade upgrades one named package; supports dryRun; never bulk-upgrades implicitly; 404 if not installed, 409 if not outdated.",
-      "status": "not_started",
+      "title": "BrewDock MVP for Homebrew services",
+      "user_visible_behavior": "Native macOS SwiftUI app lists Homebrew services, persists favorites/history/settings, runs explicit service actions, and exposes favorite quick actions in a menu bar extra.",
+      "status": "passing",
       "verification": [
-        "Unit: service incl. dryRun with mocked BrewClient.",
-        "Integration: adapter command construction (no real exec).",
-        "E2E: MockMvc happy/404/409 paths.",
-        "Platform (manual, controlled machine ONLY): real `brew upgrade` smoke."
+        "Unit: path resolver, service parser, status mapping, command argument construction, SwiftData model smoke tests.",
+        "Integration: `swift build` compiles the SwiftUI app and Homebrew client boundaries.",
+        "E2E: not included in MVP harness.",
+        "Platform (manual, controlled machine): real `brew services` smoke."
       ],
-      "evidence": "",
-      "notes": "High-risk: needs a dedicated decision record (dry-run/confirmation/timeouts) before implementation."
+      "evidence": "2026-06-16: `swift test` PASS (13 Swift tests: resolver, parser, status mapping, action args, SwiftData persistence with stored command lines, loaded-error start recovery and post-action error feedback); `swift build` PASS.",
+      "notes": "Decision 0002 changes the product from a Spring Boot service to a native macOS app. Decision 0003 adds explicit non-interactive sudo service actions. Start on a service that is already loaded but errored uses the existing restart command to recover it. Action history stores and displays the command line that BrewDock ran. If the service remains in error after a command completes, feedback points to the log path and permission/sudo guidance."
+    },
+    {
+      "id": "BD-002",
+      "priority": 2,
+      "area": "permissions",
+      "lane": "high-risk",
+      "title": "Explicit sudo option for Homebrew service actions",
+      "user_visible_behavior": "Dashboard users can enable a confirmed sudo mode that runs allowlisted Homebrew service actions through `/usr/bin/sudo -n` without storing passwords.",
+      "status": "passing",
+      "verification": [
+        "Decision record for sudo execution boundary.",
+        "Unit: sudo invocation construction, root-service gating, and sudo-mode routing.",
+        "Integration: `swift build` compiles UI/store/Homebrew boundary changes.",
+        "Platform: manual root-service smoke on controlled machine."
+      ],
+      "evidence": "2026-06-16: `swift test` PASS (17 tests including sudo invocation construction, root-owned service gating, sudo-mode routing); `swift build` PASS.",
+      "notes": "Uses `/usr/bin/sudo -n` with Process argument arrays. BrewDock never prompts for or stores sudo passwords. If authorization is required, the user must run `sudo -v` in Terminal and retry. A packaged SMAppService helper remains a future improvement."
+    },
+    {
+      "id": "BD-003",
+      "priority": 3,
+      "area": "ui",
+      "lane": "normal",
+      "title": "Redesign BrewDock UI and add explicit exit",
+      "user_visible_behavior": "BrewDock has a polished native dashboard for scanning services and explicit Quit/Exit actions so users do not need to stop the app from the command line.",
+      "status": "passing",
+      "verification": [
+        "Unit: existing Swift tests still pass.",
+        "Integration: `swift build` compiles the redesigned SwiftUI app.",
+        "E2E: not included in current MVP harness.",
+        "Platform: manual native app smoke."
+      ],
+      "evidence": "2026-06-16: `swift test` PASS (13 tests); `swift build` PASS after SwiftUI redesign, explicit Quit actions, single dashboard restore, and copy controls.",
+      "notes": "Uses Impeccable product-register guidance and Taste anti-slop guidance adapted for native SwiftUI app UI. Menu bar Open BrewDock restores/foregrounds the running dashboard instead of creating duplicate dashboard windows."
+    },
+    {
+      "id": "BD-004",
+      "priority": 4,
+      "area": "diagnostics",
+      "lane": "high-risk",
+      "title": "On-demand service diagnostics log viewer",
+      "user_visible_behavior": "Selected service details include a Diagnostics panel that can explicitly load the tail of the Homebrew-reported service log, show common failure hints, and open/reveal/copy the log path without storing log contents.",
+      "status": "passing",
+      "verification": [
+        "Decision record for on-demand local log reading boundary.",
+        "Unit: bounded log tail reading, hint detection, and invalid relative-path rejection.",
+        "Integration: `swift build` compiles the diagnostics UI and service-store boundary.",
+        "Platform: manual real service log smoke on controlled machine."
+      ],
+      "evidence": "2026-06-16: `swift test` PASS (19 tests including ServiceLogReader bounded tail reading, hint detection, and relative-path rejection); `swift build` PASS. Diagnostics panel, file open/reveal controls, and in-memory log snapshots are implemented.",
+      "notes": "Diagnostics are explicit user actions only. BrewDock reads only the reported absolute log path tail, keeps snapshots in memory, and never persists log contents."
+    },
+    {
+      "id": "BD-005",
+      "priority": 5,
+      "area": "packages",
+      "lane": "normal",
+      "title": "Installed package inventory (formulae + casks)",
+      "user_visible_behavior": "A Packages mode in the dashboard lists every installed Homebrew formula and cask with installed version, kind, dependency-installed flag, and status badges, filterable and searchable.",
+      "status": "passing",
+      "verification": [
+        "Unit: BrewPackageParser parses brew info --json=v2 --installed (formulae) and brew list --cask --versions text, tolerating missing fields.",
+        "Integration: `swift build` compiles PackageStore, package client, and package UI.",
+        "E2E: not included.",
+        "Platform: manual real brew inventory smoke on controlled machine."
+      ],
+      "evidence": "2026-12-29: `swift test` PASS (28 tests including parsesInstalledFormulaeJson, parsesCaskVersionsText, packageDerivedFlagsAreComputed); `swift build` PASS.",
+      "notes": "Package inventory reads `brew info --json=v2 --installed` for formulae and `brew list --cask --versions` for casks; parsing is defensive (missing/null fields tolerated). PackageStore keeps packages in memory only; no SwiftData persistence for package inventory."
+    },
+    {
+      "id": "BD-006",
+      "priority": 6,
+      "area": "packages",
+      "lane": "high-risk",
+      "title": "Outdated detection and explicit package upgrade/pin/unpin",
+      "user_visible_behavior": "Outdated packages are highlighted with an available version and an Outdated badge; the package detail view offers Upgrade, Pin, and Unpin actions that run explicit brew commands with confirmation where destructive.",
+      "status": "passing",
+      "verification": [
+        "Unit: BrewPackageParser.parseOutdated merges outdated names/latest versions; PackageAction builds upgrade/pin/unpin argument arrays including cask-specific upgrade/uninstall.",
+        "Integration: `swift build` compiles package actions UI and store mutation paths.",
+        "E2E: not included.",
+        "Platform: manual real brew upgrade/pin smoke on controlled machine."
+      ],
+      "evidence": "2026-12-29: `swift test` PASS (28 tests including mergesOutdatedInfoIntoFormulae, parsesOutdatedCasksAndFormulae, buildsPackageActionArguments); `swift build` PASS.",
+      "notes": "Upgrade/pin/unpin are explicit user actions only. Outdated status merges brew info `outdated` flags with `brew outdated --json` current_version data. Pin/Unpin apply to formulae only (brew limitation); cask upgrades use `brew upgrade --cask <name>`."
+    },
+    {
+      "id": "BD-007",
+      "priority": 7,
+      "area": "packages",
+      "lane": "high-risk",
+      "title": "Safe uninstall with dependents check",
+      "user_visible_behavior": "The package detail view offers Uninstall with a destructive confirmation; when other installed packages depend on the selected formula (brew uses --installed), a warning panel lists them and the confirmation message names them.",
+      "status": "passing",
+      "verification": [
+        "Unit: BrewPackageParser.parseDependents parses brew uses output lines; BrewPackage.canSafelyUninstall derived from dependents.",
+        "Integration: `swift build` compiles uninstall path, confirmation dialog, and dependents lazy-load wiring.",
+        "E2E: not included.",
+        "Platform: manual real uninstall smoke on controlled machine."
+      ],
+      "evidence": "2026-12-29: `swift test` PASS (28 tests including parsesDependentsLines and packageDerivedFlagsAreComputed covering canSafelyUninstall); `swift build` PASS.",
+      "notes": "Uninstall never passes --ignore-dependencies: brew itself refuses when required dependents exist, and BrewDock additionally warns first from `brew uses --installed`. Cask uninstall uses `brew uninstall --cask <name>`. Dependents load lazily per selected formula and are cached in memory only."
+    },
+    {
+      "id": "BD-008",
+      "priority": 8,
+      "area": "packages",
+      "lane": "normal",
+      "title": "Orphan detection via brew autoremove dry-run",
+      "user_visible_behavior": "A Detect Orphans toolbar action runs brew autoremove --dry-run, reports the unneeded packages it finds (or that none exist), and marks them so the Orphans sidebar filter and per-package orphan notices highlight safe removal candidates.",
+      "status": "passing",
+      "verification": [
+        "Unit: BrewPackageParser.parseOrphans extracts package names from autoremove dry-run output, returns [] for empty/nothing-to-autoremove output, and stops at a second header.",
+        "Integration: `swift build` compiles orphan detection path through PackageStore and toolbar wiring.",
+        "E2E: not included.",
+        "Platform: manual autoremove dry-run smoke on controlled machine."
+      ],
+      "evidence": "2026-12-29: `swift test` PASS (28 tests including parsesOrphanAutoremoveDryRun and parsesOrphansEmptyCases); `swift build` PASS.",
+      "notes": "Detection is read-only (dry-run). BrewDock never runs a real `brew autoremove` implicitly; removal stays a per-package explicit Uninstall action. Orphan names are session-state only."
     }
   ]
 }

@@ -6,17 +6,17 @@ happened without reading chat history. Record one at the end of every task:
 
 ```bash
 scripts/bin/harness-cli trace \
-  --summary "Implemented list-installed endpoint" \
+  --summary "Implemented BrewDock service dashboard" \
   --outcome success \
-  --story US-001 \
-  --friction "brew --json schema for casks differs from formulae"
+  --story BD-001 \
+  --friction "Homebrew services JSON shape differs by version"
 ```
 
 ## Fields
 
 - **summary** (required) — one line: what the task did.
 - **outcome** (required) — one of: `success`, `partial`, `blocked`, `reverted`.
-- **story** (optional) — the story id this work served (e.g. `US-001`).
+- **story** (optional) — the story id this work served (e.g. `BD-001`).
 - **friction** (optional) — what was harder than it should have been. This feeds
   the growth rule; recurring friction becomes a backlog item.
 

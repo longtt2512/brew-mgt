@@ -1,6 +1,6 @@
-# Story: <US-XXX> <short title>
+# Story: <BD-XXX> <short title>
 
-- **Id:** US-XXX
+- **Id:** BD-XXX
 - **Lane:** tiny | normal | high-risk
 - **Status:** proposed | in-progress | done | blocked
 - **Intake type:** spec-slice | change-request | ...
@@ -28,15 +28,15 @@ Out of scope:
 
 | proof        | expected | how                                            |
 | ------------ | -------- | ---------------------------------------------- |
-| unit         | yes/no   | service test with mocked BrewClient            |
-| integration  | yes/no   | adapter against fixture `brew --json` output   |
-| e2e          | yes/no   | MockMvc/WebTestClient API flow                 |
+| unit         | yes/no   | Swift tests for parser/status/actions/services |
+| integration  | yes/no   | Swift build or fixture-backed client coverage  |
+| e2e          | yes/no   | native UI automation, when available           |
 | platform     | yes/no   | real `brew` smoke on a controlled machine      |
 
 Verify command (optional, for `harness-cli story verify`):
 
 ```bash
-# e.g. ./gradlew test --tests '*ListInstalled*'
+# e.g. swift test
 ```
 
 ## Notes / Risks
@@ -46,5 +46,5 @@ Verify command (optional, for `harness-cli story verify`):
 ## Register in the durable layer
 
 ```bash
-scripts/bin/harness-cli story add --id US-XXX --title "<title>" --lane <lane>
+scripts/bin/harness-cli story add --id BD-XXX --title "<title>" --lane <lane>
 ```

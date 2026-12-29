@@ -1,6 +1,6 @@
-# Validation Report: <US-XXX> — <date>
+# Validation Report: <BD-XXX> — <date>
 
-- **Story:** US-XXX
+- **Story:** BD-XXX
 - **Lane:** tiny | normal | high-risk
 - **Run by:** human | agent
 
@@ -8,7 +8,7 @@
 
 ```bash
 # paste the exact commands and their pass/fail result
-# e.g. ./gradlew test  -> PASS
+# e.g. swift test  -> PASS
 ```
 
 ## Proof Status
@@ -23,7 +23,7 @@
 Update the durable record:
 
 ```bash
-scripts/bin/harness-cli story update --id US-XXX --unit 1 --integration 0 --e2e 0 --platform 0
+scripts/bin/harness-cli story update --id BD-XXX --unit 1 --integration 0 --e2e 0 --platform 0
 ```
 
 ## Not Attempted
@@ -33,5 +33,5 @@ scripts/bin/harness-cli story update --id US-XXX --unit 1 --integration 0 --e2e 
 ## Trace
 
 ```bash
-scripts/bin/harness-cli trace --summary "<what changed>" --outcome success --story US-XXX
+scripts/bin/harness-cli trace --summary "<what changed>" --outcome success --story BD-XXX
 ```

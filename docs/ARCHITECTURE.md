@@ -1,8 +1,7 @@
 # Architecture
 
-This document records architecture **boundaries and discovery rules**, not a
-finished design. There is no application code yet; the rules below constrain
-how it should be built when the first story requires scaffolding.
+This document records architecture boundaries and discovery rules for BrewDock,
+the native macOS Homebrew services utility.
 
 ## Discovery Rules
 
@@ -17,60 +16,70 @@ If the codebase does not yet exist for the area in question, scaffolding it is
 itself a **high-risk** step (it locks in stack choices) and needs a decision
 record.
 
-## Intended Stack
+## Stack
 
-- **Language/Runtime:** Java 21+ (LTS).
-- **Framework:** Spring Boot 3.x.
-- **Build:** Gradle (Kotlin DSL) — decided per `docs/decisions/` when scaffolded.
-- **Persistence:** start stateless; introduce a store only when a story needs
-  durable app state (the harness DB is separate and not the app DB).
-- **Packaging:** runnable as a local service on macOS where Homebrew lives.
+- **Language/Runtime:** Swift 6 toolchain, targeting macOS 14+ for SwiftData.
+- **UI:** SwiftUI.
+- **Persistence:** SwiftData for local preferences, favorites, and action
+  history. The harness DB remains separate and is not an app store.
+- **Build:** Swift Package Manager for the MVP.
+- **Packaging:** native macOS app executable run locally on the Mac where
+  Homebrew is installed.
 
-The above is *intended*, not locked. Locking the stack happens through a
-decision record at scaffolding time.
+This direction is locked by
+`docs/decisions/0002-native-brewdock-macos-app.md`.
 
 ## Layers and Boundaries
 
 ```text
 +-------------------------------------------------------------+
-|  Web layer (REST controllers, DTOs, validation)            |
-|    - no brew calls here; no business rules                  |
+|  SwiftUI features (Dashboard, MenuBar, Actions)             |
+|    - no direct Process usage                                |
 +-------------------------------------------------------------+
-|  Service layer (use cases: inventory, outdated, upgrade)   |
-|    - orchestration + policy; depends on ports, not adapters |
+|  App services (ServiceStore, ActionExecutor, RefreshCoord.) |
+|    - orchestration, state, SwiftData history/preferences    |
+|    - on-demand local diagnostics via bounded file reads     |
 +-------------------------------------------------------------+
-|  Port: BrewClient (interface)                               |
+|  Port: HomebrewClient (protocol)                            |
 |    - the ONLY contract through which the app reaches brew   |
 +-------------------------------------------------------------+
-|  Adapter: ShellBrewClient (executes `brew ...`)            |
-|    - the ONLY place that runs shell commands                |
+|  Adapter: DefaultHomebrewClient + BrewCommandRunner         |
+|    - the ONLY place that creates Process instances          |
 +-------------------------------------------------------------+
 ```
 
 ### Hard boundaries
 
-- **All Homebrew interaction goes through one port** (`BrewClient`) and exactly
-  one adapter that executes shell. No other class shells out. This keeps the
-  dangerous surface auditable and mockable in tests.
+- **All Homebrew interaction goes through one port** (`HomebrewClient`) and one
+  runner (`BrewCommandRunner`). No SwiftUI view or app service creates a
+  `Process` directly. This keeps the dangerous surface auditable and mockable in
+  tests.
 - **No destructive `brew` action without an explicit, lane-checked use case.**
-  Read operations (`list`, `outdated`, `services list`, `info`) are `normal`;
-  mutating operations (`upgrade`, `cleanup`, `uninstall`, `services
-  stop/start`, `pin`) are `high-risk` and must be opt-in, never implicit.
-- **Controllers never call the adapter directly** — only the service layer.
-- **No arbitrary command execution.** The adapter builds `brew` argument lists
-  from a fixed allowlist of subcommands; it never interpolates user strings into
-  a shell string.
-- **Prefer `--json` output** from `brew` and parse structured data; do not
+  Mutating operations (`services start/stop/restart/kill/cleanup`) are
+  high-risk and must be opt-in, never implicit.
+- **Views never call the adapter directly** — only the app service layer.
+- **No arbitrary command execution.** The runner builds `brew` argument arrays
+  from fixed enum cases; it never interpolates user strings into a shell string.
+- **Prefer `--json` output** from `brew` and parse structured JSON; do not
   scrape human-readable output where a JSON form exists.
+- **Sudo/root actions are explicit.** Root-owned services require the dashboard
+  sudo mode, confirmation, and the same fixed command allowlist. Sudo mode uses
+  `/usr/bin/sudo -n` through `Process` argument arrays and never stores
+  credentials.
+- **Diagnostics are not command execution.** Service log diagnostics use
+  `ServiceLogReader` and Foundation file APIs only after a user action. The
+  reader accepts Homebrew-reported absolute log paths, reads a bounded tail, and
+  does not persist log contents.
 
 ## Testing Strategy (when code exists)
 
-- Service layer tested against a **mocked `BrewClient`** (no real brew).
-- The adapter tested with recorded/fixture `brew --json` outputs.
+- Parser and service layer tested against fixtures and mocked clients.
+- Command construction tested without executing real Homebrew mutations.
 - Real-`brew` smoke checks belong to the `test:platform` lane and run only on a
   controlled machine, never in unit/CI by default.
 
 ## Change Policy
 
 Changing any hard boundary above (the single-port rule, the allowlist, the
-destructive-action lane) requires a `high-risk` intake and a decision record.
+destructive-action lane, diagnostics file-reading scope, or sudo/root policy)
+requires a `high-risk` intake and a decision record.

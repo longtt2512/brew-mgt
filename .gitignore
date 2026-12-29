@@ -11,6 +11,12 @@ harness.db-shm
 /target/
 **/*.rs.bk
 
+# Swift / Xcode
+/.build/
+/.swiftpm/
+DerivedData/
+*.xcuserstate
+
 # Java / Spring Boot (when scaffolded)
 build/
 out/
@@ -24,3 +30,6 @@ out/
 *.iml
 .vscode/
 .DS_Store
+
+# Build output
+/dist/

@@ -15,7 +15,7 @@ the code so agents inherit it without chat history.
 ```text
 initiative / goal
   -> exec-plan (docs/exec-plans/active/<slug>.md)      # the sequence
-       -> story packets (docs/stories/US-xxx.md)        # the units
+       -> story packets (docs/stories/BD-xxx.md)        # the units
             -> feature_list.json entries                # the tracker
                  -> harness.db (via feature sync)        # the durable record
 ```
@@ -26,6 +26,6 @@ met and verified.
 
 ## Current
 
-No active multi-step plan. The next likely plan is **"Scaffold the Spring Boot
-application"** (high-risk; needs a decision record) followed by implementing
-`US-001`..`US-004`.
+No active multi-step plan. `BD-001`, `BD-002`, and `BD-003` are passing. A
+future packaging plan may replace the explicit sudo mode with an `SMAppService`
+privileged helper, but that should be a new high-risk story and decision.
