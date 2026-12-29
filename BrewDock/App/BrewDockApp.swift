@@ -6,6 +6,7 @@ struct BrewDockApp: App {
     @StateObject private var store: ServiceStore
     @StateObject private var packageStore: PackageStore
     private let modelContainer: ModelContainer
+    @AppStorage("appearanceMode") private var appearanceMode = AppearanceMode.system.rawValue
 
     @MainActor
     init() {
@@ -21,6 +22,10 @@ struct BrewDockApp: App {
         _packageStore = StateObject(wrappedValue: PackageStore())
     }
 
+    private var resolvedColorScheme: ColorScheme? {
+        AppearanceMode(rawValue: appearanceMode)?.colorScheme
+    }
+
     var body: some Scene {
         Window("BrewDock \(AppVersion.current)", id: "dashboard") {
             DashboardView()
@@ -28,6 +33,7 @@ struct BrewDockApp: App {
                 .environmentObject(packageStore)
                 .modelContainer(modelContainer)
                 .background(DashboardWindowAccessor())
+                .preferredColorScheme(resolvedColorScheme)
                 .task { await store.refresh() }
                 .task { await store.autoRefreshLoop() }
         }

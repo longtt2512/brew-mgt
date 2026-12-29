@@ -306,6 +306,14 @@ struct DashboardView: View {
 private struct AppSidebarHeader: View {
     @Binding var appMode: AppMode
     var isSwitching: Bool
+    @AppStorage("appearanceMode") private var appearanceMode = AppearanceMode.system.rawValue
+
+    private var selectedMode: Binding<AppearanceMode> {
+        Binding(
+            get: { AppearanceMode(rawValue: appearanceMode) ?? .system },
+            set: { appearanceMode = $0.rawValue }
+        )
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -330,7 +338,7 @@ private struct AppSidebarHeader: View {
             .animation(.easeInOut(duration: 0.2), value: isSwitching)
             .padding(.horizontal, 12)
             .padding(.top, 12)
-            .padding(.bottom, 8)
+            .padding(.bottom, 6)
 
             Picker("", selection: $appMode) {
                 ForEach(AppMode.allCases) { mode in
@@ -338,6 +346,35 @@ private struct AppSidebarHeader: View {
                 }
             }
             .pickerStyle(.segmented)
+            .padding(.horizontal, 10)
+            .padding(.bottom, 6)
+
+            // Appearance mode picker — styled as a segmented-like control
+            HStack(spacing: 0) {
+                ForEach(AppearanceMode.allCases) { mode in
+                    let isSelected = (AppearanceMode(rawValue: appearanceMode) ?? .system) == mode
+                    Button {
+                        appearanceMode = mode.rawValue
+                    } label: {
+                        Label(mode.title, systemImage: mode.systemImage)
+                            .labelStyle(.titleAndIcon)
+                            .font(.caption)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 5)
+                            .foregroundStyle(isSelected ? .primary : .secondary)
+                    }
+                    .buttonStyle(.plain)
+                    .background(
+                        isSelected
+                            ? Color.secondary.opacity(0.2)
+                            : Color.clear,
+                        in: RoundedRectangle(cornerRadius: 5)
+                    )
+                    .help("Appearance: \(mode.title)")
+                }
+            }
+            .padding(4)
+            .background(Color.secondary.opacity(0.1), in: RoundedRectangle(cornerRadius: 7))
             .padding(.horizontal, 10)
             .padding(.bottom, 10)
         }

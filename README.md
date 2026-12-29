@@ -33,6 +33,7 @@ BrewDock is a native macOS app for managing Homebrew services and packages on yo
 ### General
 - Native NavigationSplitView with animated mode switching (Services ↔ Packages)
 - Sidebar with pinned mode switcher — always visible, never hidden in a toolbar
+- **Appearance control** — switch between System, Light, and Dark mode from the sidebar; preference persists across launches
 - Version shown in the window title bar (visible in Mission Control and Cmd+Tab)
 - Resizable window with a minimum size that keeps the layout intact
 - Keyboard shortcut `Cmd+R` to refresh
